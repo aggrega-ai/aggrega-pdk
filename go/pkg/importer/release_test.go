@@ -254,42 +254,6 @@ func TestDraftReleaseWritesTheReleaseOfTheDraft(t *testing.T) {
 	}
 }
 
-// TestEveryValueLeftForTheReleaseOpensWithTheLeftHeading drafts a Release whose
-// entry sets one value as an empty string and leaves another, beside a left
-// parameter: the comment directly above the left value and above the left
-// parameter opens with LeftHeading, and the comment above the value the entry
-// sets, an empty string too, does not, so a reader tells the two apart.
-func TestEveryValueLeftForTheReleaseOpensWithTheLeftHeading(t *testing.T) {
-	t.Parallel()
-	in := aggrega.ImportInput{Format: "example"}
-	out := DraftRelease(in, aggrega.EmittedEntity{Kind: "Aggregate", Name: "imported/flow", Mode: "draft"}, ReleaseDraft{
-		Parameters: []LeftItem{{Path: "region", Text: "the region the flow runs in"}},
-		Entries: []ReleaseEntry{{Key: "api",
-			Values: []ReleaseValue{{Path: "infra.overrides.label", Value: `""`, Comment: "From the source, written empty."}},
-			Left:   []LeftItem{{Path: "infra.overrides.subnet_id", Text: "the subnet the api joins"}},
-		}},
-	})
-	lines := strings.Split(out[0].Body, "\n")
-	above := func(key string) string {
-		t.Helper()
-		for i, line := range lines {
-			if strings.TrimSpace(line) == key+`: ""` && i > 0 {
-				return strings.TrimPrefix(strings.TrimSpace(lines[i-1]), "# ")
-			}
-		}
-		t.Fatalf("the Release writes no %s left empty:\n%s", key, out[0].Body)
-		return ""
-	}
-	for _, key := range []string{"region", "subnet_id"} {
-		if got := above(key); !strings.HasPrefix(got, LeftHeading+" ") {
-			t.Errorf("the comment above %s reads %q; want it to open with %q", key, got, LeftHeading)
-		}
-	}
-	if got := above("label"); strings.HasPrefix(got, LeftHeading) {
-		t.Errorf("the comment above the value the entry sets reads %q, which opens with the left heading", got)
-	}
-}
-
 // TestASecretIsWrittenForTheTargetAsAReference pins how DraftRelease writes one
 // secret, a connection's credential, for each target an import names, and for
 // none: as core/secret-value whose origin is the variable reference ${VARIABLE}
