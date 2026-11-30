@@ -264,9 +264,15 @@ func LeftImage(text string) LeftItem {
 	return LeftItem{Path: "infra.image", Text: text}
 }
 
-// leftHeading opens the comment listing what an entry leaves for the Release,
-// and the comment above each value it leaves written empty.
-const leftHeading = "Left for the Release, since the source cannot supply it:"
+// LeftHeading opens every comment [DraftRelease] writes for what a drafted
+// Release leaves for the Release to supply: the comment above an entry listing
+// what it leaves that names no key, and the comment directly above each value it
+// leaves written as an empty string — an entry's left item, a left parameter, and
+// a secret's origin left empty. The comment above a value an entry sets is the
+// importer's own ([ReleaseValue.Comment]), so a reader of a drafted Release tells
+// a value left for the Release from a value the importer set, an empty string
+// included, by the comment directly above its key opening with LeftHeading.
+const LeftHeading = "Left for the Release, since the source cannot supply it:"
 
 // leftLine is the text naming one item an entry leaves for the Release.
 func leftLine(item LeftItem) string {
@@ -413,7 +419,7 @@ func DraftRelease(in aggrega.ImportInput, aggregate aggrega.EmittedEntity, draft
 // parameter, keyed by its Path, holding an empty string, beneath a comment
 // naming it under the heading every left value is written beneath.
 func leftParameterNodes(param LeftItem) []*bodyNode {
-	return append(commentNodes(leftHeading+" "+leftLine(param)), &bodyNode{text: param.Path + ": \"\""})
+	return append(commentNodes(LeftHeading+" "+leftLine(param)), &bodyNode{text: param.Path + ": \"\""})
 }
 
 // realizedManifest is the Manifest a draft writes where it knows a realization
@@ -463,7 +469,7 @@ func writeReleaseEntries(b *strings.Builder, indent, key string, entries []Relea
 		body, passed := entryBody(e, target)
 		comments := e.Comments
 		if len(passed) > 0 {
-			comments = []string{leftHeading}
+			comments = []string{LeftHeading}
 			for _, item := range passed {
 				comments = append(comments, "  - "+leftLine(item))
 			}
@@ -506,7 +512,7 @@ func entryBody(e ReleaseEntry, target string) ([]*bodyNode, []LeftItem) {
 			continue
 		}
 		node := &bodyNode{text: leaf(item.Path) + ": \"\""}
-		if !place(&body, item.Path, commentNodes(leftHeading+" "+leftLine(item)), node) {
+		if !place(&body, item.Path, commentNodes(LeftHeading+" "+leftLine(item)), node) {
 			passed = append(passed, item)
 		}
 	}

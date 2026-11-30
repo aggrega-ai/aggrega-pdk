@@ -358,7 +358,7 @@ func secretNode(s Secret, target string) *bodyNode {
 		origin, comment = QuotedString(s.Origin), "Attached by reference, never as a value: "+s.Text+", at the "+
 			"locator the source states."
 	case form.ByName && target == armTarget:
-		origin, comment = `""`, leftHeading+" the resource ID of the Azure Key Vault secret holding "+s.Text+
+		origin, comment = `""`, LeftHeading+" the resource ID of the Azure Key Vault secret holding "+s.Text+
 			", /subscriptions/<subscription>/resourceGroups/<group>/providers/Microsoft.KeyVault/vaults/<vault>/secrets/<secret>"+
 			"; the value the template parameter "+s.Variable+" receives goes into that secret."
 	case form.ByName:
@@ -372,7 +372,7 @@ func secretNode(s Secret, target string) *bodyNode {
 			holds = "the name of a Kubernetes Secret already in the namespace holding, under the data key value, " +
 				s.Text
 		}
-		origin, comment = `""`, leftHeading+" "+holds+"."
+		origin, comment = `""`, LeftHeading+" "+holds+"."
 	}
 	infra.children = append(commentNodes(comment), &bodyNode{text: "origin: " + origin})
 	return node
