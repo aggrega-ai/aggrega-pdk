@@ -32,6 +32,21 @@ export const vectorsSkip: string | undefined = existsSync(abiCheckout)
   ? undefined
   : `aggrega-abi is not checked out beside aggrega-pdk (looked for ${abiCheckout}); its shared test vectors live there`;
 
+/**
+ * The skip reason for a test that reads one named vector the checkout may not yet
+ * carry: the checkout-absent reason when aggrega-abi is not beside this repository,
+ * a reason naming the missing file when the checkout is there without it (a
+ * vector published after the checkout's release), undefined when it can be read.
+ * Any other failure to read is left to readVector, which refuses.
+ */
+export function vectorFileSkip(name: string): string | undefined {
+  if (vectorsSkip !== undefined) return vectorsSkip;
+  const path = join(abiCheckout, "testdata", name);
+  return existsSync(path)
+    ? undefined
+    : `${name} is absent from the aggrega-abi checkout (looked for ${path}); it ships from the next aggrega-abi release`;
+}
+
 // Resolves the directory holding the shared payload vectors. Resolution only;
 // whether it can be read is decided in one place, by readVector.
 function vectorDir(): string {

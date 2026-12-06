@@ -145,8 +145,8 @@ The label role's output is a document of edit instructions addressed by path, an
 those paths need escaping — a label key routinely contains a `/`, which is the
 path separator, so a hand-written path would address a nested location and the
 change would be refused. A decision therefore names the label it means, and
-`src/labels.ts` builds the path. The escaping is written once rather than in every
-policy.
+`src/labels.ts` builds the path, escaping each token with `src/pointer.ts`. The
+escaping is written once rather than in every policy.
 
 ### A decode is a typed view, not a check
 
@@ -176,6 +176,7 @@ governance-adapter-skeleton/
     ├── evaluator.ts           (THE SEAM — the one module a new adapter rewrites)
     ├── annotations.ts         (the annotation-transform role)
     ├── labels.ts              (the label-transform role)
+    ├── pointer.ts             (escaping one JSON Pointer token for a label path)
     ├── verdicts.ts            (the ir-verdict and render-verdict roles)
     ├── shape.ts               (refusing a payload this guest cannot read)
     └── extism-globals.d.ts    (the module.exports object the runtime supplies)

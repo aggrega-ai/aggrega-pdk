@@ -13,7 +13,10 @@ import { strict as assert } from "node:assert";
 
 import { escapePointerToken as governanceEscape } from "../examples/governance-adapter-skeleton/src/pointer.ts";
 import { escapePointerToken as mutatorEscape } from "../examples/mutator/src/pointer.ts";
-import { readVector, vectorsSkip } from "./abi_vectors.ts";
+import { readVector, vectorFileSkip } from "./abi_vectors.ts";
+
+const VECTOR = "pointer_escape.json";
+const vectorSkip = vectorFileSkip(VECTOR);
 
 interface Case {
   name: string;
@@ -22,7 +25,7 @@ interface Case {
 }
 
 function cases(): Case[] {
-  const doc = JSON.parse(readVector("pointer_escape.json")) as { cases: Case[] };
+  const doc = JSON.parse(readVector(VECTOR)) as { cases: Case[] };
   assert.ok(doc.cases.length > 0, "the pointer escape vector holds no case");
   return doc.cases;
 }
@@ -33,7 +36,7 @@ const escapes: Array<[string, (token: string) => string]> = [
 ];
 
 for (const [example, escape] of escapes) {
-  test(`the ${example} example escapes every vector token`, { skip: vectorsSkip }, () => {
+  test(`the ${example} example escapes every vector token`, { skip: vectorSkip }, () => {
     for (const c of cases()) {
       assert.equal(escape(c.token), c.escaped, `case ${c.name}`);
     }

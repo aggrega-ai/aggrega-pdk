@@ -40,7 +40,7 @@ The build:
 ## Plugin entry shape
 
 The fixture's `src/index.ts` follows the Extism JS PDK CommonJS
-convention: `function mutate(): void`, exposed via `module.exports`.
+convention (it imports `src/pointer.ts`, so the build bundles both): `function mutate(): void`, exposed via `module.exports`.
 Because this socket's wire carries bytes, input arrives through
 `Host.inputBytes()` and output is written with `Host.outputBytes(...)`;
 a socket whose wire carries text uses the string forms instead.
