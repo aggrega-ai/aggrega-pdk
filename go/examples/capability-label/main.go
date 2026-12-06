@@ -103,6 +103,9 @@ func promotes(node aggrega.MutatorNode) bool {
 // escapePointerToken escapes a JSON Pointer reference token per RFC 6901: "~"
 // becomes "~0" and "/" becomes "~1", in that order, so a node ID or a label key
 // carrying a "/" addresses one entry rather than a nested path.
+//
+// This must agree with aggrega-abi's testdata/pointer_escape.json. The package builds only
+// for wasip1, so no host test runs that vector against this function.
 func escapePointerToken(tok string) string {
 	tok = strings.ReplaceAll(tok, "~", "~0")
 	tok = strings.ReplaceAll(tok, "/", "~1")

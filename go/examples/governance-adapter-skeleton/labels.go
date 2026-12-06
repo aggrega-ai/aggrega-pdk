@@ -150,6 +150,9 @@ func labelPatch(change labelChange) (json.RawMessage, error) {
 // writes the rule once instead of once per policy. The escape character is itself
 // escaped first, so a separator rewritten into an escape sequence is not escaped
 // twice.
+//
+// This must agree with aggrega-abi's testdata/pointer_escape.json. The package builds only
+// for wasip1, so no host test runs that vector against this function.
 func pointer(segment string) string {
 	segment = strings.ReplaceAll(segment, "~", "~0")
 	return strings.ReplaceAll(segment, "/", "~1")

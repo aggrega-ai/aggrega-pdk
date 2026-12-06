@@ -147,6 +147,9 @@ func emitInjections(injections []abi.AnnotationInjection) int32 {
 // escapePointerToken escapes a JSON Pointer reference token per RFC 6901: "~"
 // becomes "~0" and "/" becomes "~1". Order matters — "~" is escaped first so a
 // "/" rewritten to "~1" is not re-escaped.
+//
+// This must agree with aggrega-abi's testdata/pointer_escape.json. The package builds only
+// for wasip1, so no host test runs that vector against this function.
 func escapePointerToken(tok string) string {
 	tok = strings.ReplaceAll(tok, "~", "~0")
 	tok = strings.ReplaceAll(tok, "/", "~1")

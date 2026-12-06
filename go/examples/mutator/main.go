@@ -62,6 +62,9 @@ func descriptor() aggrega.PluginDescriptor {
 // escaped first so a "/" rewritten to "~1" is not re-escaped. The label
 // key carries a "/", so escaping is required for the emitted patch path
 // to address a single label entry rather than a non-existent nested path.
+//
+// This must agree with aggrega-abi's testdata/pointer_escape.json. The package builds only
+// for wasip1, so no host test runs that vector against this function.
 func escapePointerToken(tok string) string {
 	tok = strings.ReplaceAll(tok, "~", "~0")
 	tok = strings.ReplaceAll(tok, "/", "~1")
