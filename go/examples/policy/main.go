@@ -55,6 +55,9 @@ func descriptor() aggrega.PluginDescriptor {
 		AbiVersion:  aggrega.APIVersion,
 		PluginType:  "governance",
 		Description: "Report deterministic halt and info policy verdicts over the build graph.",
+		// This sentence is the same in the Go, Rust and TypeScript reference policy examples on purpose, so the
+		// three examples describe one contract. An edit here is made in the other two as well:
+		// rust/examples/policy/src/lib.rs and typescript/examples/policy/src/index.ts.
 		Exports: []aggrega.PluginExport{
 			{Name: "verdict_ir"},
 			{Name: "report_incomplete"},

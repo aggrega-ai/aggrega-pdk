@@ -29,6 +29,9 @@ function descriptor(): PluginDescriptor {
   return {
     abi_version: API_VERSION,
     plugin_type: "governance",
+    // This sentence is the same in the Go, Rust and TypeScript reference policy examples on purpose, so the
+    // three examples describe one contract. An edit here is made in the other two as well:
+    // go/examples/policy/main.go and rust/examples/policy/src/lib.rs.
     description:
       "Report deterministic halt and info policy verdicts over the build graph.",
     exports: [{ name: "verdict_ir" }],
