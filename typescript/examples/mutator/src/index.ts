@@ -31,6 +31,8 @@ import {
   type PluginDescriptor,
 } from "@aggrega-ai/aggrega-pdk-typescript";
 
+import { escapePointerToken } from "./pointer";
+
 // One operation of an emitted patch document. The socket carries a patch
 // document opaquely, so its shape is this fixture's to state rather than the
 // wire's — unlike the payload types around it, which are imported from the
@@ -54,15 +56,6 @@ function descriptor(): PluginDescriptor {
     exports: [{ name: "mutate" }],
     metadata: { author: "aggrega", license: "Apache-2.0" },
   };
-}
-
-// Escapes a JSON Pointer reference token per RFC 6901: "~" becomes "~0"
-// and "/" becomes "~1". The order matters — "~" is escaped first so a
-// "/" rewritten to "~1" is not re-escaped. The label key carries a "/",
-// so escaping is required for the emitted patch path to address a single
-// label entry rather than a non-existent nested path.
-function escapePointerToken(tok: string): string {
-  return tok.replace(/~/g, "~0").replace(/\//g, "~1");
 }
 
 // The host calls describe() once at load to read the plugin's static

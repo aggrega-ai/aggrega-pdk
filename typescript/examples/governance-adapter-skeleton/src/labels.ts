@@ -37,6 +37,7 @@ import {
 } from "@aggrega-ai/aggrega-pdk-typescript";
 
 import { evaluate, type Program } from "./evaluator";
+import { escapePointerToken } from "./pointer";
 import { expectObject } from "./shape";
 
 /**
@@ -117,17 +118,6 @@ function instruction(decision: Partial<Decision>): Instruction[] {
         `"${OP_ADD}" or "${OP_REMOVE}"`,
     );
   }
-  const path = `/nodes/${escapeSegment(decision.node)}/labels/${escapeSegment(decision.key)}`;
+  const path = `/nodes/${escapePointerToken(decision.node)}/labels/${escapePointerToken(decision.key)}`;
   return value === undefined ? [{ op, path }] : [{ op, path, value }];
-}
-
-/**
- * Escapes one path segment so a name containing the path separator addresses a
- * single location rather than a nested one.
- *
- * The escape character is itself escaped first, so a separator rewritten into an
- * escape sequence is not escaped twice.
- */
-function escapeSegment(segment: string): string {
-  return segment.replace(/~/g, "~0").replace(/\//g, "~1");
 }
