@@ -15,7 +15,7 @@
  */
 
 import { strict as assert } from "node:assert";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -42,9 +42,13 @@ export const vectorsSkip: string | undefined = existsSync(abiCheckout)
 export function vectorFileSkip(name: string): string | undefined {
   if (vectorsSkip !== undefined) return vectorsSkip;
   const path = join(abiCheckout, "testdata", name);
-  return existsSync(path)
-    ? undefined
-    : `${name} is absent from the aggrega-abi checkout (looked for ${path}); it ships from the next aggrega-abi release`;
+  try {
+    statSync(path);
+    return undefined;
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code !== "ENOENT") return undefined;
+    return `${name} is absent from the aggrega-abi checkout (looked for ${path}); it ships from the next aggrega-abi release`;
+  }
 }
 
 // Resolves the directory holding the shared payload vectors. Resolution only;
