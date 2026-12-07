@@ -155,7 +155,8 @@ mod tests {
 
 /// Holds this function to the shared pointer escape vector that aggrega-abi
 /// publishes, read from the aggrega-abi checkout beside this repository. The
-/// test skips, naming the canonical path, when that checkout is absent.
+/// test skips, naming the path, when that checkout is absent or lacks the file (it
+/// ships from the next aggrega-abi release).
 #[cfg(test)]
 mod pointer_escape_vector {
     use super::escape_pointer_token;
@@ -167,7 +168,14 @@ mod pointer_escape_vector {
         let raw = match std::fs::read_to_string(&path) {
             Ok(raw) => raw,
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
-                eprintln!("skipped: aggrega-abi is not checked out beside aggrega-pdk (looked for {})", path.display());
+                if path.parent().and_then(|p| p.parent()).map_or(false, |checkout| checkout.exists()) {
+                    eprintln!(
+                        "skipped: pointer_escape.json is absent from the aggrega-abi checkout (looked for {}); it ships from the next aggrega-abi release",
+                        path.display()
+                    );
+                } else {
+                    eprintln!("skipped: aggrega-abi is not checked out beside aggrega-pdk (looked for {})", path.display());
+                }
                 return;
             }
             Err(e) => panic!("aggrega-abi is checked out but its vector cannot be read: {e}"),
