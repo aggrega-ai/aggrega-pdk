@@ -226,10 +226,14 @@ walk:
 						nodeID, name, mech, deliveryKey, providesKey, echo(a, in.Settings.EchoLabel))})
 					break walk
 				}
-				if leaf, found := firstMarkedPayloadLeaf(a); found {
+				if leaves := markedPayloadLeaves(a); len(leaves) > 0 {
+					rendered, err := json.Marshal(leaves)
+					if err != nil {
+						rendered = []byte(`"<unencodable>"`)
+					}
 					results = append(results, aggrega.Diagnostic{Severity: severity, Message: fmt.Sprintf(
-						"governance rule: node %q attachment %q carries declared-sensitive material by value at payload leaf %q%s",
-						nodeID, name, leaf, echo(a, in.Settings.EchoLabel))})
+						"governance rule: node %q attachment %q carries declared-sensitive material by value at payload leaves %s%s",
+						nodeID, name, rendered, echo(a, in.Settings.EchoLabel))})
 					break walk
 				}
 			case "deny-secret-kind":
@@ -331,20 +335,17 @@ func firstMarkedDelivery(a attachment) (mechanism, deliveryKey, providesKey stri
 	return "", "", "", false
 }
 
-// firstMarkedPayloadLeaf returns the attachment's first marked payload leaf, as
-// the pillar-prefixed coordinate the wire carries.
+// markedPayloadLeaves returns every marked payload leaf of the attachment, as
+// the pillar-prefixed coordinates the wire carries, in the wire's order.
 //
 // No sort here, unlike firstMarkedDelivery above, and the difference is the
 // container rather than an inconsistency: the wire carries these leaves in a
 // sequence and this decoded them into a slice, so the payload's own order
-// survived arrival and the first element is already the first leaf the payload
-// holds. The delivery marking arrives as nested objects decoded into Go maps,
-// which hold no order, so there the order has to be re-established.
-func firstMarkedPayloadLeaf(a attachment) (leaf string, found bool) {
-	if len(a.SensitivePayloadLeaves) == 0 {
-		return "", false
-	}
-	return a.SensitivePayloadLeaves[0], true
+// survived arrival and the slice is already the order the payload holds them.
+// The delivery marking arrives as nested objects decoded into Go maps, which
+// hold no order, so there the order has to be re-established.
+func markedPayloadLeaves(a attachment) []string {
+	return a.SensitivePayloadLeaves
 }
 
 // annotationValue decodes the attachment's verbatim catalog annotations and
