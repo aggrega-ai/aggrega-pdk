@@ -11,6 +11,10 @@ carrying two verdicts, in this order:
 These are the same two verdicts, in the same order, as the `verdict_ir`
 export of the Go and Rust `policy` examples.
 
+The `report_incomplete` export emits a `PolicyOutput` with no verdicts and the
+`error` message `fixture rule set could not be evaluated: no rule source was supplied`,
+the same as the Go and Rust examples.
+
 ## Build
 
 Required tools: Node 22+, `extism-js` (v1.6.0 line), `wasm-merge`,

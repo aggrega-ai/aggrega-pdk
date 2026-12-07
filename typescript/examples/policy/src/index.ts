@@ -9,6 +9,7 @@
  * (Host.inputBytes() is read for parity with the runtime's expected
  * call shape but the value is unused); the outputs are constants so
  * end-to-end tests can assert exact shape across all three languages.
+ * The report_incomplete export emits no verdicts and a non-empty error.
  * The role's result travels as canonical CBOR, written with
  * encodeCBORPolicyOutput.
  */
@@ -34,7 +35,7 @@ function descriptor(): PluginDescriptor {
     // go/examples/policy/main.go and rust/examples/policy/src/lib.rs.
     description:
       "Report deterministic halt and info policy verdicts over the build graph.",
-    exports: [{ name: "verdict_ir" }],
+    exports: [{ name: "verdict_ir" }, { name: "report_incomplete" }],
     metadata: { author: "aggrega", license: "Apache-2.0" },
   };
 }
@@ -63,4 +64,16 @@ function verdict_ir(): void {
   Host.outputBytes(encodeCBORPolicyOutput(out).buffer as ArrayBuffer);
 }
 
-module.exports = { verdict_ir, describe };
+// report_incomplete emits the shape a verdict-role plugin returns when the
+// evaluation itself did not complete: no verdicts and a non-empty error, as
+// opposed to a halt verdict reporting a rule that fired on a run that did.
+function report_incomplete(): void {
+  Host.inputBytes();
+  const out: PolicyOutput = {
+    results: [],
+    error: "fixture rule set could not be evaluated: no rule source was supplied",
+  };
+  Host.outputBytes(encodeCBORPolicyOutput(out).buffer as ArrayBuffer);
+}
+
+module.exports = { verdict_ir, report_incomplete, describe };

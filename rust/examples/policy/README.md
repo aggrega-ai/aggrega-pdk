@@ -8,6 +8,10 @@ in this order:
   `fixture rule B: deliberate fail for end-to-end coverage`;
 - severity `info`, message `fixture rule A: advisory note`.
 
+Its `report_incomplete` export emits a `PolicyOutput` with no verdicts and the
+`error` message `fixture rule set could not be evaluated: no rule source was supplied`,
+the shape a plugin returns when its evaluation did not complete.
+
 The guest does not read its input: the output is a constant, for
 end-to-end loader exercises.
 
