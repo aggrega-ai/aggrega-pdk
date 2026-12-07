@@ -7,9 +7,10 @@
 //
 // The vector is read from the aggrega-abi checkout beside this repository
 // (aggrega-pdk/ and aggrega-abi/ as siblings), the way the wire tests read the
-// shared payload vectors. A test skips, naming the canonical path, when that
-// checkout is absent, and fails when the checkout is present and the file cannot
-// be read.
+// shared payload vectors. A test skips when the aggrega-abi checkout is absent, or
+// when it is present without the vector file (the file ships from the next
+// aggrega-abi release); the skip message names the path. Any other failure to read
+// or parse the file fails the test.
 package pointerescapevector
 
 import (
@@ -45,7 +46,11 @@ func Cases(t testing.TB) []Case {
 	path := canonicalPath()
 	raw, err := os.ReadFile(path)
 	if errors.Is(err, fs.ErrNotExist) {
-		t.Skipf("skipped: aggrega-abi is not checked out beside aggrega-pdk (looked for %s)", path)
+		checkout := filepath.Dir(filepath.Dir(path))
+		if _, statErr := os.Stat(checkout); errors.Is(statErr, fs.ErrNotExist) {
+			t.Skipf("skipped: aggrega-abi is not checked out beside aggrega-pdk (looked for %s)", checkout)
+		}
+		t.Skipf("skipped: pointer_escape.json is absent from the aggrega-abi checkout (looked for %s); it ships from the next aggrega-abi release", path)
 	}
 	if err != nil {
 		t.Fatalf("aggrega-abi is checked out but its pointer escape vector cannot be read: %v", err)

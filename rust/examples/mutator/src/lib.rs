@@ -152,3 +152,33 @@ mod tests {
         assert_eq!(escape_pointer_token("~/"), "~0~1");
     }
 }
+
+/// Holds this function to the shared pointer escape vector that aggrega-abi
+/// publishes, read from the aggrega-abi checkout beside this repository. The
+/// test skips, naming the canonical path, when that checkout is absent.
+#[cfg(test)]
+mod pointer_escape_vector {
+    use super::escape_pointer_token;
+
+    #[test]
+    fn escape_pointer_token_matches_the_shared_vector() {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../../aggrega-abi/testdata/pointer_escape.json");
+        let raw = match std::fs::read_to_string(&path) {
+            Ok(raw) => raw,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                eprintln!("skipped: aggrega-abi is not checked out beside aggrega-pdk (looked for {})", path.display());
+                return;
+            }
+            Err(e) => panic!("aggrega-abi is checked out but its vector cannot be read: {e}"),
+        };
+        let doc: serde_json::Value = serde_json::from_str(&raw).expect("the vector parses");
+        let cases = doc["cases"].as_array().expect("the vector holds cases");
+        assert!(!cases.is_empty(), "the vector holds no case");
+        for c in cases {
+            let token = c["token"].as_str().expect("token is a string");
+            let escaped = c["escaped"].as_str().expect("escaped is a string");
+            assert_eq!(escape_pointer_token(token), escaped, "case {}", c["name"]);
+        }
+    }
+}
