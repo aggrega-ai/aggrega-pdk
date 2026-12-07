@@ -221,3 +221,49 @@ fn verdict(severity: &str, message: &Value) -> anyhow::Result<Diagnostic> {
         ..Default::default()
     })
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // A body that never holds, collecting a literal message. Under the current
+    // rule syntax it contributes no decision; under the older one it contributes
+    // one, so the same text reaches opposite verdicts. The literal message keeps
+    // the older reading from failing loudly, which would hide the behaviour
+    // under test behind an engine error.
+    const INVERTING_BODY: &str = "deny contains \"inverted\" if {\n    1 > 2\n}\n";
+
+    // Builds the canonical bytes the export boundary hands to evaluate, carrying
+    // one Rego source.
+    fn payload_bytes(rego: &str) -> Vec<u8> {
+        let mut input = PolicyInput::default();
+        input.sources.push(Default::default());
+        input.sources[0].path = "policy.rego".to_string();
+        input.sources[0].content = rego.to_string();
+        input.encode_cbor().expect("the payload encodes")
+    }
+
+    // This example documents, and does not enforce, the import a module in the
+    // current syntax declares: a module that parses as the current syntax while
+    // omitting it is read in the older syntax and reaches the older verdict.
+    #[test]
+    fn a_module_without_the_import_is_evaluated_not_refused() {
+        let rego = format!("package proof\n\n{INVERTING_BODY}");
+        let out = evaluate(&payload_bytes(&rego)).expect("the module evaluates");
+        let seen: Vec<(&str, &str)> = out
+            .results
+            .iter()
+            .map(|d| (d.severity.as_str(), d.message.as_str()))
+            .collect();
+        assert_eq!(seen, vec![(SEVERITY_HALT, "inverted")]);
+    }
+
+    // The same body under the import is read in the current syntax and reaches
+    // no decision, which is the verdict the omitted import silently inverts.
+    #[test]
+    fn a_module_with_the_import_is_read_in_the_current_syntax() {
+        let rego = format!("package proof\n\nimport rego.v1\n\n{INVERTING_BODY}");
+        let out = evaluate(&payload_bytes(&rego)).expect("the module evaluates");
+        assert!(out.results.is_empty(), "no decision: {:?}", out.results);
+    }
+}
