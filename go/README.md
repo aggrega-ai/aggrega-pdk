@@ -31,7 +31,7 @@ The result is a WASI reactor. The Aggrega Wasm loader runs it under a
 deterministic, capability-denied WASI configuration — the
 ahead-of-time-purity firewall the developer guide describes in full.
 
-See `examples/mutator/` and `examples/policy/` for working
+See `examples/label-transform/` and `examples/policy/` for working
 plugin sources.
 
 ### Starting from a skeleton
@@ -487,7 +487,7 @@ go/
 │   └── aggrega_test.go (round-trip tests against the schemas)
 ├── pkg/importer/     (the importer library: scoring, decisions, drafts,
 │                     rendering, settings, and the tree readers walkers use)
-└── examples/         (one directory per worked plugin — a mutator, a
+└── examples/         (one directory per worked plugin — a label transform, a
                       policy, a governance adapter skeleton, an FRP
                       step, a CLI plugin, a minimal importer, and
                       others)

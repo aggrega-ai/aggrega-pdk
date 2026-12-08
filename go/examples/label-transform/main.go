@@ -4,7 +4,7 @@
 // Fixture governance plugin for the label-transform role, for the Aggrega Wasm runtime.
 //
 // Applies one trivial transform — appends the label
-// "fixture.aggrega-pdk/touched=mutator-go" to every node in the
+// "fixture.aggrega-pdk/touched=label-transform-go" to every node in the
 // MutatorGraph — and returns one JSON Patch document per node carrying
 // that addition. The host can verify end-to-end that:
 //
@@ -18,7 +18,7 @@
 // patch documents the output carries are JSON, and stay JSON: the socket carries
 // them verbatim and neither side reads into them.
 //
-// Build: GOOS=wasip1 GOARCH=wasm go build -buildmode=c-shared -o mutator-go.wasm ./
+// Build: GOOS=wasip1 GOARCH=wasm go build -buildmode=c-shared -o label-transform-go.wasm ./
 package main
 
 import (
@@ -42,7 +42,7 @@ const fixtureLabelKey = "fixture.aggrega-pdk/touched"
 // is the Go-language fixture; the value identifies the source language
 // so cross-language fixture-parity tests can distinguish per-language
 // outputs when multiple PDKs ship.
-const fixtureLabelValue = "mutator-go"
+const fixtureLabelValue = "label-transform-go"
 
 // descriptor is the static describe() self-report: a governance plugin
 // whose mutate export the host validates before dispatch. The host reads this
@@ -88,7 +88,7 @@ func mutate() int32 {
 
 	var in aggrega.MutatorInput
 	if err := in.DecodeCBOR(inputBytes); err != nil {
-		pdk.SetError(fmt.Errorf("mutator-go: decode MutatorInput: %w", err))
+		pdk.SetError(fmt.Errorf("label-transform-go: decode MutatorInput: %w", err))
 		return 1
 	}
 
@@ -96,7 +96,7 @@ func mutate() int32 {
 	// object the host hands through verbatim; here the optional "label_value"
 	// key overrides the label the fixture writes, defaulting to the language
 	// constant when no settings are attached. Sources carry the attachment's
-	// declared definition files as {Path, Content} — a real mutator parses them
+	// declared definition files as {Path, Content} — a real label transform parses them
 	// to drive its labelling; the fixture simply reads them to demonstrate
 	// access. Both are absent unless the attachment declared a `with:` block.
 	labelValue := fixtureLabelValue
@@ -133,7 +133,7 @@ func mutate() int32 {
 	out := aggrega.MutatorOutput{Patches: patches}
 	outputBytes, err := out.EncodeCBOR()
 	if err != nil {
-		pdk.SetError(fmt.Errorf("mutator-go: encode MutatorOutput: %w", err))
+		pdk.SetError(fmt.Errorf("label-transform-go: encode MutatorOutput: %w", err))
 		return 1
 	}
 

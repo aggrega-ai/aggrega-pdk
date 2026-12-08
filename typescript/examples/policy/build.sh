@@ -15,7 +15,7 @@ fi
 for tool in node npm extism-js wasm-merge wasm-opt; do
     if ! command -v "$tool" >/dev/null 2>&1; then
         echo "error: required tool '$tool' not on PATH for the TypeScript fixture build."
-        echo "  See the mutator fixture's build.sh for install pointers."
+        echo "  See the label-transform fixture's build.sh for install pointers."
         exit 1
     fi
 done

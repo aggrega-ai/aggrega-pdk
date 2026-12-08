@@ -13,9 +13,9 @@
 //
 // It self-describes via describe() as a governance plugin whose mutate
 // export the host validates before dispatch, then appends the label
-// "proof.aggrega/touched=mutator-proof" to every node.
+// "proof.aggrega/touched=label-transform-proof" to every node.
 //
-// Build: GOOS=wasip1 GOARCH=wasm go build -buildmode=c-shared -o mutator-proof-go.wasm ./
+// Build: GOOS=wasip1 GOARCH=wasm go build -buildmode=c-shared -o label-transform-proof-go.wasm ./
 package main
 
 import (
@@ -36,7 +36,7 @@ import (
 const proofLabelKey = "proof.aggrega/touched"
 
 // proofLabelValue is the label value the proof plugin writes.
-const proofLabelValue = "mutator-proof"
+const proofLabelValue = "label-transform-proof"
 
 // descriptor is the static describe() self-report: a governance plugin
 // whose mutate export the host validates before dispatch.
@@ -82,7 +82,7 @@ func describe() int32 {
 func mutate() int32 {
 	var in aggrega.MutatorInput
 	if err := in.DecodeCBOR(pdk.Input()); err != nil {
-		pdk.SetError(fmt.Errorf("mutator-proof: decode MutatorInput: %w", err))
+		pdk.SetError(fmt.Errorf("label-transform-proof: decode MutatorInput: %w", err))
 		return 1
 	}
 
@@ -102,7 +102,7 @@ func mutate() int32 {
 
 	outputBytes, err := aggrega.MutatorOutput{Patches: patches}.EncodeCBOR()
 	if err != nil {
-		pdk.SetError(fmt.Errorf("mutator-proof: encode MutatorOutput: %w", err))
+		pdk.SetError(fmt.Errorf("label-transform-proof: encode MutatorOutput: %w", err))
 		return 1
 	}
 	pdk.Output(outputBytes)

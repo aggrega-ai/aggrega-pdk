@@ -1,4 +1,4 @@
-module github.com/aggrega-ai/aggrega-pdk/go/examples/mutator-proof
+module github.com/aggrega-ai/aggrega-pdk/go/examples/label-transform-proof
 
 go 1.26.0
 

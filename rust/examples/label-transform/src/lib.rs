@@ -4,7 +4,7 @@
 //! Fixture governance plugin for the `label-transform` role, for the Aggrega Wasm runtime.
 //!
 //! Applies one trivial transform — appends the label
-//! `fixture.aggrega-pdk/touched = mutator-rust` to every node in the
+//! `fixture.aggrega-pdk/touched = label-transform-rust` to every node in the
 //! mutation graph — and returns one JSON Patch document per node
 //! carrying that addition. The host verifies end-to-end that:
 //!
@@ -34,7 +34,7 @@ const FIXTURE_LABEL_KEY: &str = "fixture.aggrega-pdk/touched";
 /// Label value the fixture writes. Identifies the source language so
 /// cross-language fixture-parity tests can distinguish per-language
 /// outputs.
-const FIXTURE_LABEL_VALUE: &str = "mutator-rust";
+const FIXTURE_LABEL_VALUE: &str = "label-transform-rust";
 
 /// The static `describe()` self-report: a `governance` plugin
 /// whose `mutate` export the host validates before dispatch.
@@ -80,7 +80,7 @@ pub fn mutate(input: Vec<u8>) -> FnResult<Vec<u8>> {
     // object the host passes through verbatim; the optional "label_value" key
     // overrides the label the fixture writes, defaulting to the language
     // constant when no settings are attached. `sources` carry the declared
-    // definition files as { path, content } — a real mutator parses them to
+    // definition files as { path, content } — a real label transform parses them to
     // drive its labelling; the fixture simply reads them to demonstrate access.
     // Both are absent unless the attachment declared a `with:` block.
     let mut label_value = FIXTURE_LABEL_VALUE.to_string();

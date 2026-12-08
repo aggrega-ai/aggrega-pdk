@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
-# Build the mutator fixture plugin to a .wasm artifact.
+# Build the label-transform fixture plugin to a .wasm artifact.
 #
 # Resolution order for the destination directory:
 #   1. $AGGREGA_PDK_WASM_OUT  (explicit override; the aggrega-cli test
@@ -25,13 +25,13 @@ fi
 mkdir -p "${OUT_DIR}"
 
 # Build the cdylib via Cargo. The workspace's target/ directory holds
-# the output; the crate name is `mutator-rust`, Cargo emits
-# `mutator_rust.wasm` (underscore form per Cargo's library naming
+# the output; the crate name is `label-transform-rust`, Cargo emits
+# `label_transform_rust.wasm` (underscore form per Cargo's library naming
 # convention). Copy with the dash form the integration test expects.
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 WORKSPACE_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 
-(cd "${WORKSPACE_ROOT}" && cargo build --release --target wasm32-unknown-unknown -p mutator-rust)
+(cd "${WORKSPACE_ROOT}" && cargo build --release --target wasm32-unknown-unknown -p label-transform-rust)
 
-cp "${WORKSPACE_ROOT}/target/wasm32-unknown-unknown/release/mutator_rust.wasm" "${OUT_DIR}/mutator-rust.wasm"
-echo "Wrote ${OUT_DIR}/mutator-rust.wasm"
+cp "${WORKSPACE_ROOT}/target/wasm32-unknown-unknown/release/label_transform_rust.wasm" "${OUT_DIR}/label-transform-rust.wasm"
+echo "Wrote ${OUT_DIR}/label-transform-rust.wasm"

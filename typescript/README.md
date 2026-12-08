@@ -54,7 +54,7 @@ embedding the QuickJS runtime; typical artifact size is 2–3 MB. The
 functions (under a `declare module "main"` block) plus the host
 functions the plugin imports (under `declare module "extism:host"`).
 
-See `examples/mutator/` and `examples/policy/` for working
+See `examples/label-transform/` and `examples/policy/` for working
 plugin sources with build scripts.
 
 ### Starting from a skeleton
@@ -221,7 +221,7 @@ typescript/
 │   └── host_funcs.ts   (ambient extism:host declaration + safe wrappers)
 ├── tests/
 │   └── round_trip.test.ts (round-trip tests against the schemas)
-└── examples/           (one directory per worked plugin — a mutator, a
+└── examples/           (one directory per worked plugin — a label transform, a
                         policy, a governance adapter skeleton, and others)
 ```
 

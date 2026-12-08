@@ -32,7 +32,7 @@ bytes.
 The socket payload types themselves are generated from the canonical
 schemas into the shared `aggrega-abi` package and re-exported by each
 PDK, so the host, the guest codec and all three PDKs carry one wire
-shape. Plugin authors targeting a mutator, policy, or any future
+shape. Plugin authors targeting a label transform, policy, or any future
 Aggrega socket consume the language-appropriate PDK and write
 idiomatic source against it.
 

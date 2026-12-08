@@ -12,7 +12,7 @@
 //   - annotation-transform: injects the first registered binding key onto the
 //     first target (so it expands into a Feature attachment) plus one unbound key
 //     (which rides through as a plain annotation);
-//   - label-transform: stamps proof.aggrega/touched=mutator-proof on every node;
+//   - label-transform: stamps proof.aggrega/touched=label-transform-proof on every node;
 //   - ir-verdict / render-verdict: emits a single verdict whose severity is taken
 //     from the attachment's settings (settings.severity), defaulting to info.
 //
@@ -44,12 +44,12 @@ import (
 	"github.com/aggrega-ai/aggrega-pdk/go/pkg/aggrega"
 )
 
-// proofLabelKey / proofLabelValue mirror the mutator-proof fixture: reusing the
+// proofLabelKey / proofLabelValue mirror the label-transform-proof fixture: reusing the
 // same label lets the empty-config no-op guard and the mutator->verdict chain key
 // on one spelling. The key carries a "/" to exercise RFC 6901 escaping.
 const (
 	proofLabelKey   = "proof.aggrega/touched"
-	proofLabelValue = "mutator-proof"
+	proofLabelValue = "label-transform-proof"
 )
 
 // injectedValue is the string the annotation facet injects for the bound

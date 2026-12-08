@@ -24,7 +24,7 @@ Required tools: Node 22+, `extism-js` (v1.6.0 line), `wasm-merge`,
 bash build.sh
 ```
 
-See the mutator fixture's README for the full build flow; the
+See the label-transform fixture's README for the full build flow; the
 policy fixture follows the same shape.
 
 ## Plugin entry shape

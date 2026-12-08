@@ -44,7 +44,7 @@ when that is set, and otherwise into this repository's `testdata/`,
 under the `<socket>-<lang>.wasm` naming convention the host's
 integration tests consume.
 
-See `examples/mutator/` and `examples/policy/` for working
+See `examples/label-transform/` and `examples/policy/` for working
 plugin sources.
 
 ### Starting from a skeleton
@@ -239,7 +239,7 @@ rust/
 │   └── host_funcs.rs   (#[host_fn] bindings + safe wrappers)
 ├── tests/
 │   └── round_trip.rs   (round-trip tests against the schemas)
-└── examples/           (one directory per worked plugin — a mutator, a
+└── examples/           (one directory per worked plugin — a label transform, a
                         policy, a governance adapter skeleton, FRP
                         steps, a CLI plugin, and others)
 ```

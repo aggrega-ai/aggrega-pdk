@@ -355,6 +355,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8f42a60cbdf9a97f5d2305f08a87dc4e09308d1276d28c869c684d7777685682"
 
 [[package]]
+name = "label-transform-rust"
+version = "0.1.0-alpha.1"
+dependencies = [
+ "aggrega-pdk-rust",
+ "extism-pdk",
+ "serde_json",
+]
+
+[[package]]
 name = "libc"
 version = "0.2.186"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -397,15 +406,6 @@ name = "memchr"
 version = "2.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f8ca58f447f06ed17d5fc4043ce1b10dd205e060fb3ce5b979b8ed8e59ff3f79"
-
-[[package]]
-name = "mutator-rust"
-version = "0.1.0-alpha.1"
-dependencies = [
- "aggrega-pdk-rust",
- "extism-pdk",
- "serde_json",
-]
 
 [[package]]
 name = "num-traits"

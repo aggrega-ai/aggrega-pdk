@@ -5,7 +5,7 @@
  * Fixture governance plugin for the label-transform role, for the Aggrega Wasm runtime.
  *
  * Applies one trivial transform — appends the label
- * `fixture.aggrega-pdk/touched = mutator-typescript` to every node in
+ * `fixture.aggrega-pdk/touched = label-transform-typescript` to every node in
  * the mutation graph — and returns one JSON Patch document per node
  * carrying that addition. The host verifies end-to-end that the
  * canonical CBOR payload decoded, the transform applied per node, and
@@ -44,7 +44,7 @@ interface JsonPatchOp {
 }
 
 const FIXTURE_LABEL_KEY = "fixture.aggrega-pdk/touched";
-const FIXTURE_LABEL_VALUE = "mutator-typescript";
+const FIXTURE_LABEL_VALUE = "label-transform-typescript";
 
 // The static describe() self-report: a governance plugin whose
 // mutate export the host validates before dispatch.
@@ -71,7 +71,7 @@ function mutate(): void {
   // object the host passes through verbatim; the optional "label_value" key
   // overrides the label the fixture writes, defaulting to the language constant
   // when no settings are attached. sources carry the declared definition files
-  // as { path, content } — a real mutator parses them to drive its labelling;
+  // as { path, content } — a real label transform parses them to drive its labelling;
   // the fixture simply reads them to demonstrate access.
   let labelValue = FIXTURE_LABEL_VALUE;
   const settings = input.settings as { label_value?: string } | undefined;

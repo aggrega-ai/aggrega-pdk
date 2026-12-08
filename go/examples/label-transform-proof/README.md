@@ -1,10 +1,10 @@
-# mutator-proof (Go fixture)
+# label-transform-proof (Go fixture)
 
 A Go governance plugin for the governance socket's `label-transform` role,
 driving that role end-to-end. Its `mutate` export reads a `MutatorInput`
 payload and emits a `MutatorOutput` carrying one JSON Patch per node, in
 sorted node order. Each patch is one `add` that sets the label
-`proof.aggrega/touched` to `mutator-proof` on that node; it reads no
+`proof.aggrega/touched` to `label-transform-proof` on that node; it reads no
 settings, so the label is fixed. The label key is escaped per RFC 6901 in
 the patch path (`/` becomes `~1`), so each patch adds one label entry to
 the node it names and the label reaches the IR graph. It exists so a

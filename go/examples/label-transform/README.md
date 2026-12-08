@@ -1,11 +1,11 @@
-# mutator (Go fixture)
+# label-transform (Go fixture)
 
 A small Go governance plugin for the governance socket's `label-transform`
 role. Its `mutate` export reads a `MutatorInput` payload and emits a
 `MutatorOutput` carrying one JSON Patch per node, in sorted node order. Each
 patch is one `add` that sets the label `fixture.aggrega-pdk/touched` to
-`mutator-go` on that node. A non-empty `label_value` string in the
-attachment's settings replaces `mutator-go` as the value written.
+`label-transform-go` on that node. A non-empty `label_value` string in the
+attachment's settings replaces `label-transform-go` as the value written.
 
 The socket's wire carries canonical CBOR in both directions, read and
 written through the generated codec on the payload type

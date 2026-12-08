@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
-# Build the mutator-proof fixture plugin to a .wasm artifact.
+# Build the label-transform-proof fixture plugin to a .wasm artifact.
 #
 # Resolution order for the destination directory:
 #   1. $AGGREGA_PDK_WASM_OUT  (explicit override; the build invokes it
@@ -33,5 +33,5 @@ PLUGIN_VERSION="${AGGREGA_PLUGIN_VERSION:-1.0.0}"
 mkdir -p "${OUT_DIR}"
 GOOS=wasip1 GOARCH=wasm go build -buildmode=c-shared \
     -ldflags "-X github.com/aggrega-ai/aggrega-pdk/go/pkg/aggrega.Version=${PLUGIN_VERSION}" \
-    -o "${OUT_DIR}/mutator-proof-go.wasm" ./
-echo "Wrote ${OUT_DIR}/mutator-proof-go.wasm"
+    -o "${OUT_DIR}/label-transform-proof-go.wasm" ./
+echo "Wrote ${OUT_DIR}/label-transform-proof-go.wasm"

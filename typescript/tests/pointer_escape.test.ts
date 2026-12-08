@@ -12,7 +12,7 @@ import { test } from "node:test";
 import { strict as assert } from "node:assert";
 
 import { escapePointerToken as governanceEscape } from "../examples/governance-adapter-skeleton/src/pointer.ts";
-import { escapePointerToken as mutatorEscape } from "../examples/mutator/src/pointer.ts";
+import { escapePointerToken as labelTransformEscape } from "../examples/label-transform/src/pointer.ts";
 import { readVector, vectorFileSkip } from "./abi_vectors.ts";
 
 const VECTOR = "pointer_escape.json";
@@ -32,7 +32,7 @@ function cases(): Case[] {
 
 const escapes: Array<[string, (token: string) => string]> = [
   ["governance-adapter-skeleton", governanceEscape],
-  ["mutator", mutatorEscape],
+  ["label-transform", labelTransformEscape],
 ];
 
 for (const [example, escape] of escapes) {

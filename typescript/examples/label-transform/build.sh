@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
-# Build the mutator fixture plugin to a .wasm artifact via the
+# Build the label-transform fixture plugin to a .wasm artifact via the
 # Extism JS PDK (extism-js compiler + QuickJS runtime).
 #
 # Resolution order for the destination directory:
@@ -60,5 +60,5 @@ mkdir -p "${OUT_DIR}" "${SCRIPT_DIR}/dist"
 (cd "${SCRIPT_DIR}" && npx esbuild src/index.ts --bundle --format=cjs --target=es2022 --platform=neutral --main-fields=module,main --outfile=dist/plugin.js)
 
 # Compile the bundled JS into a Wasm artifact embedding QuickJS.
-extism-js -i "${SCRIPT_DIR}/index.d.ts" "${SCRIPT_DIR}/dist/plugin.js" -o "${OUT_DIR}/mutator-typescript.wasm"
-echo "Wrote ${OUT_DIR}/mutator-typescript.wasm"
+extism-js -i "${SCRIPT_DIR}/index.d.ts" "${SCRIPT_DIR}/dist/plugin.js" -o "${OUT_DIR}/label-transform-typescript.wasm"
+echo "Wrote ${OUT_DIR}/label-transform-typescript.wasm"
