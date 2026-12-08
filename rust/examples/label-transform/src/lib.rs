@@ -168,7 +168,7 @@ mod pointer_escape_vector {
         let raw = match std::fs::read_to_string(&path) {
             Ok(raw) => raw,
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
-                if path.parent().and_then(|p| p.parent()).map_or(false, |checkout| checkout.exists()) {
+                if path.parent().and_then(|p| p.parent()).is_some_and(|checkout| checkout.exists()) {
                     eprintln!(
                         "skipped: pointer_escape.json is absent from the aggrega-abi checkout (looked for {}); it ships from the next aggrega-abi release",
                         path.display()
