@@ -1,4 +1,4 @@
-# frp-step reference plugin (Go)
+# pipeline-step reference plugin (Go)
 
 A reference feature-recipe-pipeline step plugin authored with the Go PDK
 and built with the standard Go toolchain for `GOOS=wasip1`. It
@@ -19,7 +19,7 @@ and `helm-chart` compatible providers. The host reads `describe()` once at
 load, validates the descriptor, then dispatches `step` with the keyed
 document set as input.
 
-This plugin is the Go-PDK counterpart of the Rust `frp-step-patch`
+This plugin is the Go-PDK counterpart of the Rust `pipeline-step-patch`
 reference plugin; the two implement the same behaviour against the same
 pipeline contract.
 
@@ -29,7 +29,7 @@ pipeline contract.
 ./build.sh
 ```
 
-Builds `frp-step-go.wasm` into `$AGGREGA_PDK_WASM_OUT` when that is set,
+Builds `pipeline-step-go.wasm` into `$AGGREGA_PDK_WASM_OUT` when that is set,
 and otherwise into the PDK's own `testdata/`, with
 `GOOS=wasip1 GOARCH=wasm go build -buildmode=c-shared`. Requires the
 standard Go toolchain.

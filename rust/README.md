@@ -124,8 +124,8 @@ patch's `value` are the JSON documents they carry (`Box<RawValue>`), which a ste
 parses with `serde_json`; the step's `with` input, its outputs and its two
 document sets are `OrderedMap`s, so the outputs a step inserts reach
 `.steps.<id>.outputs` in the order it inserted them.
-[`examples/frp-step-patch/`](examples/frp-step-patch) and the three
-`frp-step-*` examples beside it are steps built this way.
+[`examples/pipeline-step-patch/`](examples/pipeline-step-patch) and the three
+`pipeline-step-*` examples beside it are steps built this way.
 
 ### Reporting facts about what a provider emitted
 
@@ -240,7 +240,7 @@ rust/
 ├── tests/
 │   └── round_trip.rs   (round-trip tests against the schemas)
 └── examples/           (one directory per worked plugin — a label transform, a
-                        policy, a governance adapter skeleton, FRP
+                        policy, a governance adapter skeleton, pipeline
                         steps, a CLI plugin, and others)
 ```
 

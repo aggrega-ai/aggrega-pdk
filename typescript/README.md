@@ -106,7 +106,7 @@ step's `with` input (`step_input`), its `outputs` and its two document sets are
 `Map`s, which keep every key where it was set — an integer-like key included,
 which a plain object would move to the front — so build the outputs as a `Map` to
 have them reach `.steps.<id>.outputs` in the order you set them.
-[`examples/frp/`](examples/frp) is a step built this way, and returns its `with`
+[`examples/pipeline-step/`](examples/pipeline-step) is a step built this way, and returns its `with`
 input as its outputs.
 
 ### Reporting facts about what a provider emitted

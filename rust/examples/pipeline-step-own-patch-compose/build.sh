@@ -30,7 +30,7 @@ mkdir -p "${OUT_DIR}"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 WORKSPACE_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 
-(cd "${WORKSPACE_ROOT}" && cargo build --release --target wasm32-unknown-unknown -p frp-step-own-patch-compose-rust)
+(cd "${WORKSPACE_ROOT}" && cargo build --release --target wasm32-unknown-unknown -p pipeline-step-own-patch-compose-rust)
 
-cp "${WORKSPACE_ROOT}/target/wasm32-unknown-unknown/release/frp_step_own_patch_compose_rust.wasm" "${OUT_DIR}/frp-step-own-patch-compose-rust.wasm"
-echo "Wrote ${OUT_DIR}/frp-step-own-patch-compose-rust.wasm"
+cp "${WORKSPACE_ROOT}/target/wasm32-unknown-unknown/release/pipeline_step_own_patch_compose_rust.wasm" "${OUT_DIR}/pipeline-step-own-patch-compose-rust.wasm"
+echo "Wrote ${OUT_DIR}/pipeline-step-own-patch-compose-rust.wasm"

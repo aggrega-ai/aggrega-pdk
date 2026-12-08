@@ -4,7 +4,7 @@
 //! Reference feature-recipe-pipeline step plugin for the Aggrega Wasm
 //! runtime.
 //!
-//! Unlike the no-op `frp-step` fixture, this plugin exercises the real
+//! Unlike the no-op `pipeline-step` fixture, this plugin exercises the real
 //! pipeline contract end-to-end:
 //!
 //!  - It content-selects a workload from the keyed document set (a
@@ -127,7 +127,7 @@ pub fn step(input: Vec<u8>) -> FnResult<Vec<u8>> {
     out.side_effects.push(emit_file(
         "own",
         "pipeline-configmap.yaml",
-        "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: pipeline-emitted\ndata:\n  source: frp-step-patch\n",
+        "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: pipeline-emitted\ndata:\n  source: pipeline-step-patch\n",
     ));
 
     // Host-scope EMIT: an additive marker the pipeline contributes to the
@@ -139,7 +139,7 @@ pub fn step(input: Vec<u8>) -> FnResult<Vec<u8>> {
         out.side_effects.push(emit_file(
             "host",
             "pipeline-host-marker.yaml",
-            "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: pipeline-host-marker\ndata:\n  injected-by: frp-step-patch\n",
+            "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: pipeline-host-marker\ndata:\n  injected-by: pipeline-step-patch\n",
         ));
     }
 

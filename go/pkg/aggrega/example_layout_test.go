@@ -31,3 +31,33 @@ func TestEveryPdkExampleDirectoryNamesALiveRole(t *testing.T) {
 		}
 	}
 }
+
+// TestNoPdkExampleOrCrateIsNamedFrp pins that the pipeline-step examples carry
+// the wire's own name for the socket: no example directory and no Rust crate
+// name starts with the retired abbreviation.
+func TestNoPdkExampleOrCrateIsNamedFrp(t *testing.T) {
+	t.Parallel()
+	for _, root := range exampleRoots {
+		entries, err := os.ReadDir(root)
+		if err != nil {
+			t.Fatalf("read %s: %v", root, err)
+		}
+		for _, e := range entries {
+			if !e.IsDir() {
+				continue
+			}
+			if strings.HasPrefix(e.Name(), "frp") {
+				t.Errorf("%s holds example directory %q: name it for the pipeline-step socket", filepath.ToSlash(root), e.Name())
+			}
+			manifest, err := os.ReadFile(filepath.Join(root, e.Name(), "Cargo.toml"))
+			if err != nil {
+				continue
+			}
+			for _, line := range strings.Split(string(manifest), "\n") {
+				if v, ok := strings.CutPrefix(strings.TrimSpace(line), "name = \""); ok && strings.HasPrefix(v, "frp") {
+					t.Errorf("%s/%s/Cargo.toml names crate %q: name it for the pipeline-step socket", filepath.ToSlash(root), e.Name(), strings.TrimSuffix(v, "\""))
+				}
+			}
+		}
+	}
+}

@@ -4,7 +4,7 @@
 //! Reference cross-entity (`/host` PATCH) feature-recipe-pipeline step
 //! plugin for the Aggrega Wasm runtime.
 //!
-//! Where the `frp-step-patch` fixture patches its OWN output and only
+//! Where the `pipeline-step-patch` fixture patches its OWN output and only
 //! EMITs into the host set, this plugin exercises the cross-entity PATCH
 //! contract: a component-scope FeatureRecipe modifies the documents of the
 //! component it is attached to (`/host`). It is the credential/guardrail
@@ -128,7 +128,7 @@ pub fn step(input: Vec<u8>) -> FnResult<Vec<u8>> {
             op: "add".to_string(),
             path: "/environment/INJECTED_BY_FEATURE".to_string(),
             value: Some(serde_json::value::to_raw_value(&Value::String(
-                "frp-step-host-patch".to_string(),
+                "pipeline-step-host-patch".to_string(),
             ))?),
             ..Default::default()
         });

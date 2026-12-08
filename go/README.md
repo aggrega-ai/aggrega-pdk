@@ -373,7 +373,7 @@ the `abi.FRPStepOutput` encoded with `EncodeCBOR`; the step types come from the
 ABI package (`github.com/aggrega-ai/aggrega-abi/go/pkg/abi`) directly. The step's
 `with` input, its outputs and its two document sets are order-keeping maps, so the
 outputs a step sets reach `.steps.<id>.outputs` in the order it set them.
-[`examples/frp-step/`](examples/frp-step) and the producer and injector examples
+[`examples/pipeline-step-step/`](examples/pipeline-step-step) and the producer and injector examples
 beside it are steps built this way.
 
 ### Reporting facts about what a provider emitted
@@ -488,7 +488,7 @@ go/
 ├── pkg/importer/     (the importer library: scoring, decisions, drafts,
 │                     rendering, settings, and the tree readers walkers use)
 └── examples/         (one directory per worked plugin — a label transform, a
-                      policy, a governance adapter skeleton, an FRP
+                      policy, a governance adapter skeleton, a pipeline
                       step, a CLI plugin, a minimal importer, and
                       others)
 ```

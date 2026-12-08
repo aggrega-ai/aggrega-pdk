@@ -229,46 +229,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "frp-step-host-patch-compose-rust"
-version = "0.1.0-alpha.1"
-dependencies = [
- "aggrega-abi",
- "aggrega-pdk-rust",
- "extism-pdk",
- "serde_json",
-]
-
-[[package]]
-name = "frp-step-host-patch-rust"
-version = "0.1.0-alpha.1"
-dependencies = [
- "aggrega-abi",
- "aggrega-pdk-rust",
- "extism-pdk",
- "serde_json",
-]
-
-[[package]]
-name = "frp-step-own-patch-compose-rust"
-version = "0.1.0-alpha.1"
-dependencies = [
- "aggrega-abi",
- "aggrega-pdk-rust",
- "extism-pdk",
- "serde_json",
-]
-
-[[package]]
-name = "frp-step-patch-rust"
-version = "0.1.0-alpha.1"
-dependencies = [
- "aggrega-abi",
- "aggrega-pdk-rust",
- "extism-pdk",
- "serde_json",
-]
-
-[[package]]
 name = "getrandom"
 version = "0.3.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -437,6 +397,46 @@ name = "percent-encoding"
 version = "2.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220"
+
+[[package]]
+name = "pipeline-step-host-patch-compose-rust"
+version = "0.1.0-alpha.1"
+dependencies = [
+ "aggrega-abi",
+ "aggrega-pdk-rust",
+ "extism-pdk",
+ "serde_json",
+]
+
+[[package]]
+name = "pipeline-step-host-patch-rust"
+version = "0.1.0-alpha.1"
+dependencies = [
+ "aggrega-abi",
+ "aggrega-pdk-rust",
+ "extism-pdk",
+ "serde_json",
+]
+
+[[package]]
+name = "pipeline-step-own-patch-compose-rust"
+version = "0.1.0-alpha.1"
+dependencies = [
+ "aggrega-abi",
+ "aggrega-pdk-rust",
+ "extism-pdk",
+ "serde_json",
+]
+
+[[package]]
+name = "pipeline-step-patch-rust"
+version = "0.1.0-alpha.1"
+dependencies = [
+ "aggrega-abi",
+ "aggrega-pdk-rust",
+ "extism-pdk",
+ "serde_json",
+]
 
 [[package]]
 name = "policy-rust"

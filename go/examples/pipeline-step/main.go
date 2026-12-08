@@ -32,7 +32,7 @@
 // leaves by hand, with no reflective struct-walk), so the wire shape stays
 // single-sourced from the schema.
 //
-// Build: GOOS=wasip1 GOARCH=wasm go build -buildmode=c-shared -o frp-step-go.wasm ./
+// Build: GOOS=wasip1 GOARCH=wasm go build -buildmode=c-shared -o pipeline-step-go.wasm ./
 package main
 
 import (
@@ -134,7 +134,7 @@ func step() int32 {
 		Scope: "own",
 		File: &abi.SideEffectFile{
 			Path:    "pipeline-configmap.yaml",
-			Content: "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: pipeline-emitted\ndata:\n  source: frp-step-go\n",
+			Content: "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: pipeline-emitted\ndata:\n  source: pipeline-step-go\n",
 		},
 	})
 
@@ -149,7 +149,7 @@ func step() int32 {
 			Scope: "host",
 			File: &abi.SideEffectFile{
 				Path:    "pipeline-host-marker.yaml",
-				Content: "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: pipeline-host-marker\ndata:\n  injected-by: frp-step-go\n",
+				Content: "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: pipeline-host-marker\ndata:\n  injected-by: pipeline-step-go\n",
 			},
 		})
 	}

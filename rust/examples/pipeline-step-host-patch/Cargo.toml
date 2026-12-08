@@ -1,5 +1,5 @@
 [package]
-name = "frp-step-host-patch-rust"
+name = "pipeline-step-host-patch-rust"
 version = "0.1.0-alpha.1"
 edition = "2021"
 publish = false

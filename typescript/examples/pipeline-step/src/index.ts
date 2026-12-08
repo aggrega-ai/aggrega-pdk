@@ -124,7 +124,7 @@ function step(): void {
     file: {
       path: "pipeline-configmap.yaml",
       content:
-        "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: pipeline-emitted\ndata:\n  source: frp-step-typescript\n",
+        "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: pipeline-emitted\ndata:\n  source: pipeline-step-typescript\n",
     },
   });
 
@@ -140,7 +140,7 @@ function step(): void {
       file: {
         path: "pipeline-host-marker.yaml",
         content:
-          "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: pipeline-host-marker\ndata:\n  injected-by: frp-step-typescript\n",
+          "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: pipeline-host-marker\ndata:\n  injected-by: pipeline-step-typescript\n",
       },
     });
   }

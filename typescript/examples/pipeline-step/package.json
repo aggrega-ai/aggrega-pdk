@@ -1,5 +1,5 @@
 {
-  "name": "frp-typescript",
+  "name": "pipeline-step-typescript",
   "version": "0.1.0-alpha.1",
   "private": true,
   "description": "Fixture feature-recipe-pipeline step plugin for the Aggrega Wasm runtime, built via extism-js.",

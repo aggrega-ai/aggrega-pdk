@@ -1,4 +1,4 @@
-module github.com/aggrega-ai/aggrega-pdk/go/examples/frp-step
+module github.com/aggrega-ai/aggrega-pdk/go/examples/pipeline-step
 
 go 1.26.0
 

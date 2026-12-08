@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
-# Build the reference feature-recipe-pipeline step plugin to a .wasm
-# artifact.
+# Build the reference cross-entity (/host PATCH) feature-recipe-pipeline
+# step plugin to a .wasm artifact.
 #
 # Resolution order for the destination directory:
 #   1. $AGGREGA_PDK_WASM_OUT  (explicit override).
@@ -26,7 +26,7 @@ mkdir -p "${OUT_DIR}"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 WORKSPACE_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 
-(cd "${WORKSPACE_ROOT}" && cargo build --release --target wasm32-unknown-unknown -p frp-step-patch-rust)
+(cd "${WORKSPACE_ROOT}" && cargo build --release --target wasm32-unknown-unknown -p pipeline-step-host-patch-rust)
 
-cp "${WORKSPACE_ROOT}/target/wasm32-unknown-unknown/release/frp_step_patch_rust.wasm" "${OUT_DIR}/frp-step-patch-rust.wasm"
-echo "Wrote ${OUT_DIR}/frp-step-patch-rust.wasm"
+cp "${WORKSPACE_ROOT}/target/wasm32-unknown-unknown/release/pipeline_step_host_patch_rust.wasm" "${OUT_DIR}/pipeline-step-host-patch-rust.wasm"
+echo "Wrote ${OUT_DIR}/pipeline-step-host-patch-rust.wasm"

@@ -1,5 +1,5 @@
 [package]
-name = "frp-step-patch-rust"
+name = "pipeline-step-own-patch-compose-rust"
 version = "0.1.0-alpha.1"
 edition = "2021"
 publish = false
