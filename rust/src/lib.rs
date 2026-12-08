@@ -34,7 +34,9 @@ pub use host_funcs::{
 // aggrega-abi crate, and the ones re-exported here keep the flat
 // `aggrega_pdk_rust::<Type>` spelling while the wire shape stays single-sourced
 // in aggrega-abi. The policy socket's graph is the full IR graph, so
-// the IR types are re-exported alongside the policy envelope.
+// the IR types are re-exported alongside the policy envelope. Every socket
+// payload type the generated codecs carry is re-exported, so a guest needs no
+// direct dependency on the codec crate, as the TypeScript kit does by wildcard.
 pub use aggrega_abi::{
     ArtifactDelimiters, AssembleBoundaryInput, AssembleBoundaryOutput, AssemblyNameAnnotation,
     AttachmentConnection, CLIRunInput, CatalogMetadata,
@@ -58,6 +60,12 @@ pub use aggrega_abi::{
     DecisionSourceNode, DetectSignature, Diagnostic, EmittedEntity, ImporterContract, PathMatch,
     ImportCandidate, ImportDecision, ImportInput, ImportOutput, ImportSource, ScaffoldFile,
     FetchExternalInputResponse, ParseSourceResponse,
+    AnnotationInjection, AnnotationSource, AnnotationTarget, AnnotationTransformInput,
+    AnnotationTransformOutput, ArtifactProjectionEntry, ArtifactsProjection, CarveInput,
+    CarveOutput, DocumentSet, FRPStepInput, FRPStepOutput, JSONPatchOp, MutatorSource,
+    PolicySource, PrecedingStep, ReassembleInput, ReassembleOutput, RenderPolicyInput,
+    RenderedArtifact, RenderedNameInput, RenderedNameOutput, SideEffect, SideEffectFile, Unit,
+    ValidateNodeOutput,
 };
 
 // The order-keeping container, re-exported from aggrega-abi so a plugin author

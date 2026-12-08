@@ -19,6 +19,7 @@ type (
 	MutatorGraph       = abi.MutatorGraph
 	MutatorNode        = abi.MutatorNode
 	CompilationContext = abi.CompilationContext
+	MutatorSource      = abi.MutatorSource
 )
 
 // OrderedMap is the order-keeping container: a string-keyed map that keeps its
@@ -110,6 +111,61 @@ type (
 	RenderedNode               = abi.RenderedNode
 	RenderEdge                 = abi.RenderEdge
 	SubChart                   = abi.SubChart
+)
+
+// Provider render socket, optional exports. validate_node_input reports its
+// diagnostics as a ValidateNodeOutput; the host hands a guest the artifacts it
+// has pre-evaluated as an ArtifactsProjection of ArtifactProjectionEntry values;
+// carve and reassemble take a rendered file apart into units and splice the
+// patched units back (CarveInput to CarveOutput, ReassembleInput to
+// ReassembleOutput); rendered_name answers with the name the target gives a
+// resource (RenderedNameInput to RenderedNameOutput).
+type (
+	ValidateNodeOutput      = abi.ValidateNodeOutput
+	ArtifactsProjection     = abi.ArtifactsProjection
+	ArtifactProjectionEntry = abi.ArtifactProjectionEntry
+	CarveInput              = abi.CarveInput
+	CarveOutput             = abi.CarveOutput
+	ReassembleInput         = abi.ReassembleInput
+	ReassembleOutput        = abi.ReassembleOutput
+	RenderedNameInput       = abi.RenderedNameInput
+	RenderedNameOutput      = abi.RenderedNameOutput
+)
+
+// Policy render socket. A governance plugin attached at the render-verdict role
+// receives a RenderPolicyInput: the rendered output files it reasons over, each
+// a RenderedArtifact, and the definition files of the policy as PolicySource
+// values.
+type (
+	RenderPolicyInput = abi.RenderPolicyInput
+	RenderedArtifact  = abi.RenderedArtifact
+	PolicySource      = abi.PolicySource
+)
+
+// Annotation transform socket. A guest receives an AnnotationTransformInput (the
+// resolved AnnotationTarget values and the AnnotationSource definition files)
+// and returns an AnnotationTransformOutput carrying AnnotationInjection values.
+type (
+	AnnotationTransformInput  = abi.AnnotationTransformInput
+	AnnotationTransformOutput = abi.AnnotationTransformOutput
+	AnnotationTarget          = abi.AnnotationTarget
+	AnnotationInjection       = abi.AnnotationInjection
+	AnnotationSource          = abi.AnnotationSource
+)
+
+// Feature-recipe pipeline step socket. A step guest receives an FRPStepInput
+// (the DocumentSet of addressable Unit values and the PrecedingStep records of
+// the steps that already ran) and returns an FRPStepOutput carrying JSONPatchOp
+// patches and SideEffect values, whose files are SideEffectFile entries.
+type (
+	FRPStepInput   = abi.FRPStepInput
+	FRPStepOutput  = abi.FRPStepOutput
+	DocumentSet    = abi.DocumentSet
+	Unit           = abi.Unit
+	JSONPatchOp    = abi.JSONPatchOp
+	SideEffect     = abi.SideEffect
+	SideEffectFile = abi.SideEffectFile
+	PrecedingStep  = abi.PrecedingStep
 )
 
 // Name bounds. A provider guest whose target bounds or restricts the names it
