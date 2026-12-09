@@ -4,9 +4,9 @@ version = 4
 
 [[package]]
 name = "aggrega-abi"
-version = "0.9.1"
+version = "0.10.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0d6fe2e8a1e489596a3fc898b7d7184655c50bf39d59eddf52379c3d8a640ee2"
+checksum = "3dd5c0dea38031ee2d2990e0d14d319828b40e1baddc05a7a040330448c21898"
 dependencies = [
  "serde",
  "serde_json",
