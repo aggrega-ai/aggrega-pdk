@@ -158,10 +158,12 @@ fn render_facts(node_id: &str) -> Result<Vec<RenderFact>, serde_json::Error> {
     Ok(vec![
         RenderFact {
             name: "emitted_paths".to_string(),
+            component: String::new(),
             value: RawValue::from_string(emitted_paths)?,
         },
         RenderFact {
             name: "echoed_node".to_string(),
+            component: String::new(),
             value: RawValue::from_string(echoed_node)?,
         },
     ])

@@ -86,13 +86,24 @@ type (
 // and whose Sensitive marks an entry any of whose fields was produced from a value
 // declared sensitive. A guest that honours them says so with ProviderContract.Omits, leaves
 // every matched unit out of what it returns, and reports in Omitted how many units
-// each entry matched. Every export of the socket reads its input and writes its
+// each entry matched.
+//
+// Components carries the components a node's Recipe declares, each a
+// ComponentSelection naming one and the selector saying which rendered workloads
+// it is. A guest that sorts its render into them says so with
+// ProviderContract.Components, writes the component's name on each RenderFact
+// about it, and returns a ComponentReport with one count per selection, naming
+// the workloads in no component and those in several. A selection marked
+// Sensitive keeps its selector, and the label values it matches, out of any text
+// a person reads. Every export of the socket reads its input and writes its
 // output in canonical CBOR, through each payload type's DecodeCBOR and EncodeCBOR.
 type (
 	RenderNodeInput            = abi.RenderNodeInput
 	RenderNodeOutput           = abi.RenderNodeOutput
 	RenderFact                 = abi.RenderFact
 	OmitEntry                  = abi.OmitEntry
+	ComponentSelection         = abi.ComponentSelection
+	ComponentReport            = abi.ComponentReport
 	IRNodeProjection           = abi.IRNodeProjection
 	NodeProvenance             = abi.NodeProvenance
 	SourceProjection           = abi.SourceProjection

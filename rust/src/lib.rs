@@ -47,7 +47,7 @@ pub use aggrega_abi::{
     LinkResolveInput, LinkResolveOutput, LinterInput, LinterOutput, Location, Maintainer,
     MutatorGraph,
     MutatorInput, MutatorNode, MutatorOutput, NameBoundInput, NameBoundOutput, NodeProvenance,
-    NodeSpan, DerivedNameVerdict, OmitEntry,
+    NodeSpan, DerivedNameVerdict, OmitEntry, ComponentReport, ComponentSelection,
     ParseInput, ParseOutput,
     PluginCLICommand, PluginCommandFlag, PluginDescriptor, PluginDescriptorMeta, PluginExport,
     Policies,

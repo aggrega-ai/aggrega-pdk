@@ -88,19 +88,19 @@ when a decision has to match the reference engine exactly.
 A plugin never quotes, in a refusal or a warning it returns, a value its input
 marks sensitive, by its key or as part of a payload marked as a whole: the host
 carries a plugin's refusal and warning text to the reader unchanged, so the
-plugin is the only party able to keep the value out. That includes text a library
-writes for the plugin — a template engine's, a schema validator's or a parser's
-failure over a marked value. The typed payloads carry the marking under its wire
-names: on a provider's render input, `node.sensitive_rendered_keys` by key;
-`node.sensitive_values`, `workload_projection.sensitive_workload`, each
-`artifacts_projection.entries` element's `sensitive_content` and each `omits`
-element's `sensitive` for a whole payload whose producing template read a
-declared value; and on each `node.features` entry
-read as the IR's feature entry, `sensitive_payload_leaves`, `sensitive_inject` and
-`sensitive`; on the governance socket's `ir-verdict` input, the same attachment
-fields and each node's `sensitive_payload_leaves` in the graph. The plugin
-contract in the Aggrega documentation lists where each socket marks a key or a
-payload, and what an absent marking does and does not say.
+plugin is the only party able to keep the value out. That includes text a
+library writes for the plugin — a template engine's, a schema validator's or a
+parser's failure over a marked value. The typed payloads carry the marking under
+its wire names: on a provider's render input, `node.sensitive_rendered_keys` by
+key; `node.sensitive_values`, `workload_projection.sensitive_workload`, each
+`artifacts_projection.entries` element's `sensitive_content` and each `omits` or
+`components` element's `sensitive` for a whole payload whose producing template
+read a declared value; and on each `node.features` entry read as the IR's
+feature entry, `sensitive_payload_leaves`, `sensitive_inject` and `sensitive`;
+on the governance socket's `ir-verdict` input, the same attachment fields and
+each node's `sensitive_payload_leaves` in the graph. The plugin contract in the
+Aggrega documentation lists where each socket marks a key or a payload, and what
+an absent marking does and does not say.
 
 ### The provider render socket
 
@@ -161,6 +161,43 @@ entries is rendered exactly as it would be without the field, and leaves
 produced from a value an author declared sensitive: match and count it like any
 other, and keep every one of its fields out of a refusal, a warning or a log line,
 as with every other value the input marks.
+
+### Sorting a render into components
+
+A Recipe may declare components: names for groups of the workloads it renders
+together, each with a selector saying which workloads it is. The render input
+carries them in `components`: an ordered `Vec<ComponentSelection>`, each a
+`name`, a `selector` already resolved to a plain string and an optional
+`sensitive`, in the order the author declared them; a component left out of this
+build is not carried. The selections come with every render of the component
+itself — of a source, of a synthesized workload and of an artifact set — and not
+only with a source, as omit entries do; the report comes back from each of those
+renders.
+
+A provider that sorts its render into them declares `components: true` on its
+`ProviderContract`; a Recipe declaring components for a provider that does not
+is refused before anything renders. Handed components, the provider:
+
+- matches every selector against what it rendered, after omit entries have taken
+  effect. A selector is a Kubernetes-style label selector, matched against the
+  labels of the rendered workloads in your target's format; which units are
+  workloads and where their labels sit is your provider's own contract, which
+  you document;
+- returns the facts about the whole node in `render_facts` as if no components
+  had been handed over, and beside them the facts of each component, each
+  carrying that component's name in `component`;
+- returns `component_report`, a `ComponentReport`: `matched`, one count per
+  component in the order received, a zero being a complete answer for one
+  render; `unassigned`, every workload that is in no component; and `shared`,
+  every workload that is in several. Each workload is one string that reads in a
+  sentence, in your format's terms. All three lists are returned even when
+  empty.
+
+A selection marked `sensitive` is matched and counted like any other. Keep its
+selector, and any label value of a workload that the selector matches on, out of
+every sentence a person reads: a refusal, a warning, a log line and the report's
+own. A render handed no components is rendered exactly as it would be without
+the field, and returns no report.
 
 ### Accepting the files a Recipe contributes to the boundary
 
