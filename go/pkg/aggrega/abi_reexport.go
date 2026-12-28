@@ -90,13 +90,16 @@ type (
 //
 // Components carries the components a node's Recipe declares, each a
 // ComponentSelection naming one and the selector saying which rendered workloads
-// it is. A guest that sorts its render into them says so with
-// ProviderContract.Components, writes the component's name on each RenderFact
-// about it, and returns a ComponentReport with one count per selection, naming
-// the workloads in no component and those in several. A selection marked
+// it is. A guest sets ProviderContract.Components only when it does both of
+// these: it writes the component's name on each RenderFact about it, in the same
+// RenderFacts list and under the same names as the facts about the whole node,
+// which the host keeps apart; and it returns a ComponentReport with one count
+// per selection, naming the workloads in no component and those in several. A selection marked
 // Sensitive keeps its selector, and the label values it matches, out of any text
-// a person reads. Every export of the socket reads its input and writes its
-// output in canonical CBOR, through each payload type's DecodeCBOR and EncodeCBOR.
+// a person reads.
+//
+// Every export of the socket reads its input and writes its output in canonical
+// CBOR, through each payload type's DecodeCBOR and EncodeCBOR.
 type (
 	RenderNodeInput            = abi.RenderNodeInput
 	RenderNodeOutput           = abi.RenderNodeOutput

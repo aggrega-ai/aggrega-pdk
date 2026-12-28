@@ -77,12 +77,14 @@ library writes for the plugin — a template engine's, a schema validator's or a
 parser's failure over a marked value. The typed payloads carry the marking under
 its wire names: on a provider's render input, `node.sensitive_rendered_keys` by
 key; `node.sensitive_values`, `workload_projection.sensitive_workload`, each
-`artifacts_projection.entries` element's `sensitive_content` and each `omits` or
-`components` element's `sensitive` for a whole payload whose producing template
-read a declared value; and on each `node.features` entry read as the IR's
-feature entry, `sensitive_payload_leaves`, `sensitive_inject` and `sensitive`;
-on the governance socket's `ir-verdict` input, the same attachment fields and
-each node's `sensitive_payload_leaves` in the graph. The plugin contract in the
+`artifacts_projection.entries` element's `sensitive_content` and each `omits`
+element's `sensitive` for a whole payload whose producing template read a
+declared value; on each `components` element, `sensitive` for its `selector` and
+the label values the `selector` matches, not for its name; and on each
+`node.features` entry read as the IR's feature entry,
+`sensitive_payload_leaves`, `sensitive_inject` and `sensitive`; on the
+governance socket's `ir-verdict` input, the same attachment fields and each
+node's `sensitive_payload_leaves` in the graph. The plugin contract in the
 Aggrega documentation lists where each socket marks a key or a payload, and what
 an absent marking does and does not say.
 
@@ -154,9 +156,10 @@ carried. The selections come with every render of the component itself — of a
 source, of a synthesized workload and of an artifact set — and not only with a
 source, as omit entries do; the report comes back from each of those renders.
 
-A provider that sorts its render into them declares `components: true` on its
-`ProviderContract`; a Recipe declaring components for a provider that does not
-is refused before anything renders. Handed components, the provider:
+A provider declares `components: true` on its `ProviderContract` only when it
+does both of what follows for components: labels each component's facts and
+returns the report. A Recipe declaring components for a provider that does not
+declare it is refused before anything renders. Handed components, the provider:
 
 - matches every selector against what it rendered, after omit entries have taken
   effect. A selector is a Kubernetes-style label selector, matched against the
@@ -164,12 +167,16 @@ is refused before anything renders. Handed components, the provider:
   workloads and where their labels sit is your provider's own contract, which
   you document;
 - returns the facts about the whole node in `render_facts` as if no components
-  had been handed over, and beside them the facts of each component, each
-  carrying that component's name in `component`;
-- returns `component_report`, a `ComponentReport`: `matched`, one count per
-  component in the order received, a zero being a complete answer for one
-  render; `unassigned`, every workload that is in no component; and `shared`,
-  every workload that is in several. Each workload is one string that reads in a
+  had been handed over, and adds to that same list the facts of each component,
+  under the same fact names, each carrying its component's name in `component`.
+  The host keeps each component's facts apart from the whole node's and from the
+  other components', so two facts of one name for different components are never
+  joined;
+- returns `component_report`, a `ComponentReport`: `matched`, the number of
+  rendered workloads each component's selector matched, one count per component
+  in the order received, a zero being a complete answer for one render;
+  `unassigned`, every workload that is in no component; and `shared`, every
+  workload that is in several. Each workload is one string that reads in a
   sentence, in your format's terms. All three lists are returned even when
   empty.
 

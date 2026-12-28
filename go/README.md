@@ -346,14 +346,16 @@ parser's failure over a marked value. The marking arrives on the typed payloads:
 on a provider's render input (`aggrega.RenderNodeInput`),
 `Node.SensitiveRenderedKeys` by key; `Node.SensitiveValues`,
 `WorkloadProjection.SensitiveWorkload`, each `ArtifactsProjection.Entries`
-element's `SensitiveContent` and each `Omits` or `Components` element's
-`Sensitive` for a whole payload whose producing template read a declared value;
-and on each `Node.Features` entry read as an `aggrega.IRFeatureEntry`,
-`SensitivePayloadLeaves`, `SensitiveInject` and `Sensitive`; on the governance
-socket's `ir-verdict` input (`aggrega.PolicyInput`), the same attachment fields
-and each node's `SensitivePayloadLeaves` in the graph. The plugin contract in
-the Aggrega documentation lists where each socket marks a key or a payload, and
-what an absent marking does and does not say.
+element's `SensitiveContent` and each `Omits` element's `Sensitive` for a whole
+payload whose producing template read a declared value; on each `Components`
+element, `Sensitive` for its `Selector` and the label values the `Selector`
+matches, not for its name; and on each `Node.Features` entry read as an
+`aggrega.IRFeatureEntry`, `SensitivePayloadLeaves`, `SensitiveInject` and
+`Sensitive`; on the governance socket's `ir-verdict` input
+(`aggrega.PolicyInput`), the same attachment fields and each node's
+`SensitivePayloadLeaves` in the graph. The plugin contract in the Aggrega
+documentation lists where each socket marks a key or a payload, and what an
+absent marking does and does not say.
 
 ### The provider render socket
 
@@ -422,9 +424,10 @@ component itself — of a source, of a synthesized workload and of an artifact s
 — and not only with a source, as omit entries do; the report comes back from
 each of those renders.
 
-A provider that sorts its render into them declares `Components: true` on its
-`ProviderContract`; a Recipe declaring components for a provider that does not
-is refused before anything renders. Handed components, the provider:
+A provider declares `Components: true` on its `ProviderContract` only when it
+does both of what follows for components: labels each component's facts and
+returns the report. A Recipe declaring components for a provider that does not
+declare it is refused before anything renders. Handed components, the provider:
 
 - matches every selector against what it rendered, after omit entries have taken
   effect. A selector is a Kubernetes-style label selector, matched against the
@@ -432,14 +435,18 @@ is refused before anything renders. Handed components, the provider:
   workloads and where their labels sit is your provider's own contract, which
   you document;
 - returns the facts about the whole node in `RenderFacts` as if no components
-  had been handed over, and beside them the facts of each component, each
-  carrying that component's name in `Component`;
-- returns a `ComponentReport` in the output's field of that name: `Matched`, one
-  count per component in the order received, a zero being a complete answer for
-  one render; `Unassigned`, every workload that is in no component; and
-  `Shared`, every workload that is in several. Each workload is one string that
-  reads in a sentence, in your format's terms. All three lists are returned even
-  when empty.
+  had been handed over, and adds to that same list the facts of each component,
+  under the same fact names, each carrying its component's name in `Component`.
+  The host keeps each component's facts apart from the whole node's and from the
+  other components', so two facts of one name for different components are never
+  joined;
+- returns a `ComponentReport` in the output's field of that name: `Matched`, the
+  number of rendered workloads each component's selector matched, one count per
+  component in the order received, a zero being a complete answer for one
+  render; `Unassigned`, every workload that is in no component; and `Shared`,
+  every workload that is in several. Each workload is one string that reads in a
+  sentence, in your format's terms. All three lists are returned even when
+  empty.
 
 A selection marked `Sensitive` is matched and counted like any other. Keep its
 selector, and any label value of a workload that the selector matches on, out of
