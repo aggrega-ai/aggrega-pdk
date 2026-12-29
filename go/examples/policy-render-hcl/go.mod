@@ -7,7 +7,7 @@ require (
 	github.com/extism/go-pdk v1.1.3
 )
 
-require github.com/aggrega-ai/aggrega-abi/go v0.10.1
+require github.com/aggrega-ai/aggrega-abi/go v0.11.0
 
 replace (
 	github.com/aggrega-ai/aggrega-pdk/go => ../../
