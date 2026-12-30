@@ -39,21 +39,33 @@ on:
 # request run receives too.
 #
 # A run started by hand can name another commit or branch of either sibling, and
-# every job that checks that repository out reads the one named.
+# every job that checks that repository out reads the one named. Without an
+# aggrega-abi input the title says aggrega-abi@manifests, the release the test
+# jobs read, but the api-compat job reads aggrega-abi at main, where its check is
+# maintained.
+#
+# The aggrega-abi input also chooses what the Rust kit is built from: given one,
+# the rust-pdk job's cargo build and test take the aggrega-abi crate from that
+# checkout in place of crates.io, in the workspace and in each example outside
+# it. The wasm modules the examples' build.sh writes, the Go kit and the
+# TypeScript kit are built against the released aggrega-abi their manifests name,
+# whatever the input.
 
 # Every job reads this repository's contents and nothing else; the run's own
 # token reads the public sibling repositories whatever its grants.
 permissions:
   contents: read
 
+# A run started by hand has a group of its own, so hand runs never cancel or
+# displace one another.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
   cancel-in-progress: true
 
 jobs:
   pins:
-    # The sibling revisions the test jobs check out, held in one place, and the
-    # gate every other job waits on. scripts/check-abi-pins.sh refuses the run when
+    # The sibling revisions the test jobs check out, held in one place (a run's
+    # input, or the release), and the gate every other job waits on. scripts/check-abi-pins.sh refuses the run when
     # the Go, Rust and TypeScript manifests pin different aggrega-abi releases, and
     # otherwise prints the one release they pin, whose tag the test jobs check out;
     # the aggrega-schemas tag is declared here, the one place it is named.
@@ -84,13 +96,20 @@ jobs:
 
       - name: Refuse kits that pin different aggrega-abi releases, and read the sibling revisions
         id: pins
+        env:
+          ABI: ${{ inputs.aggrega-abi }}
+          SCHEMAS: ${{ inputs.aggrega-schemas }}
         run: |
           abi_version="$(scripts/check-abi-pins.sh)"
           echo "aggrega-abi tag: v$abi_version"
           {
-            echo "abi-ref=v$abi_version"
-            # The aggrega-schemas release the round-trip tests are checked against.
-            echo "schemas-ref=v0.13.1"
+            echo "abi-ref=${ABI:-v$abi_version}"
+            if [ -n "$SCHEMAS" ]; then
+              echo "schemas-ref=$SCHEMAS"
+            else
+              # The aggrega-schemas release the round-trip tests are checked against.
+              echo "schemas-ref=v0.13.1"
+            fi
           } >> "$GITHUB_OUTPUT"
 
   go-pdk:
@@ -110,7 +129,7 @@ jobs:
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           repository: aggrega-ai/aggrega-abi
-          ref: ${{ inputs.aggrega-abi || needs.pins.outputs.abi-ref }}
+          ref: ${{ needs.pins.outputs.abi-ref }}
           path: aggrega-abi
           persist-credentials: false
 
@@ -118,7 +137,7 @@ jobs:
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           repository: aggrega-ai/aggrega-schemas
-          ref: ${{ inputs.aggrega-schemas || needs.pins.outputs.schemas-ref }}
+          ref: ${{ needs.pins.outputs.schemas-ref }}
           path: aggrega-schemas
           persist-credentials: false
 
@@ -180,7 +199,7 @@ jobs:
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           repository: aggrega-ai/aggrega-abi
-          ref: ${{ inputs.aggrega-abi || needs.pins.outputs.abi-ref }}
+          ref: ${{ needs.pins.outputs.abi-ref }}
           path: aggrega-abi
           persist-credentials: false
 
@@ -188,7 +207,7 @@ jobs:
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           repository: aggrega-ai/aggrega-schemas
-          ref: ${{ inputs.aggrega-schemas || needs.pins.outputs.schemas-ref }}
+          ref: ${{ needs.pins.outputs.schemas-ref }}
           path: aggrega-schemas
           persist-credentials: false
 
@@ -236,13 +255,50 @@ jobs:
               ;;
           esac
 
-      - name: Build Rust PDK
+      - name: Build the Rust kit, and test its workspace and each example outside it
+        # The workspace's members with --workspace, then each example that is a
+        # workspace of its own, from its directory and with the release its
+        # rust-toolchain.toml names; RUSTUP_TOOLCHAIN would outrank that file, so
+        # it is cleared. With an aggrega-abi input, cargo is given a
+        # patch.crates-io entry for that checkout, and a crate that resolves
+        # aggrega-abi to anything else fails.
         working-directory: aggrega-pdk/rust
-        run: cargo build --release
-
-      - name: Test Rust PDK
-        working-directory: aggrega-pdk/rust
-        run: cargo test
+        env:
+          ABI: ${{ inputs.aggrega-abi }}
+        run: |
+          set -euo pipefail
+          patch=()
+          if [ -n "$ABI" ]; then
+            patch=(--config "patch.crates-io.aggrega-abi.path=\"$GITHUB_WORKSPACE/aggrega-abi/rust\"")
+          fi
+          # from_checkout [TREE ARGUMENT...] — aggrega-abi, as the crate in the
+          # current directory resolves it, is the checkout.
+          from_checkout() {
+            [ -n "$ABI" ] || return 0
+            resolved="$(env -u RUSTUP_TOOLCHAIN cargo "${patch[@]}" tree "$@" -i aggrega-abi --depth 0)"
+            echo "$resolved"
+            grep -qF "($GITHUB_WORKSPACE/aggrega-abi/rust)" <<< "$resolved"
+          }
+          echo "::group::the workspace"
+          cargo "${patch[@]}" build --release
+          cargo "${patch[@]}" test --workspace
+          from_checkout --workspace
+          echo "::endgroup::"
+          status=0
+          outside=0
+          for manifest in examples/*/Cargo.toml; do
+            grep -qx '\[workspace\]' "$manifest" || continue
+            outside=$((outside + 1))
+            crate="$(dirname "$manifest")"
+            echo "::group::$crate"
+            if ! (cd "$crate" && env -u RUSTUP_TOOLCHAIN cargo "${patch[@]}" test && from_checkout); then
+              echo "::error::cargo test failed in $crate"
+              status=1
+            fi
+            echo "::endgroup::"
+          done
+          [ "$outside" -gt 0 ] || { echo "::error::no example is a workspace of its own"; exit 1; }
+          exit "$status"
 
       - name: Build every Rust example
         # Each example's own build.sh, against the kit in this checkout (each
@@ -348,7 +404,7 @@ jobs:
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           repository: aggrega-ai/aggrega-abi
-          ref: ${{ inputs.aggrega-abi || needs.pins.outputs.abi-ref }}
+          ref: ${{ needs.pins.outputs.abi-ref }}
           path: aggrega-abi
           persist-credentials: false
 
@@ -356,7 +412,7 @@ jobs:
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           repository: aggrega-ai/aggrega-schemas
-          ref: ${{ inputs.aggrega-schemas || needs.pins.outputs.schemas-ref }}
+          ref: ${{ needs.pins.outputs.schemas-ref }}
           path: aggrega-schemas
           persist-credentials: false
 
