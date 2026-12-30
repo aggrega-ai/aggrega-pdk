@@ -300,6 +300,13 @@ jobs:
           [ "$outside" -gt 0 ] || { echo "::error::no example is a workspace of its own"; exit 1; }
           exit "$status"
 
+      - name: Put the committed lockfiles back
+        # A patched cargo run rewrites them, and the examples' builds below
+        # resolve from the committed ones.
+        if: ${{ inputs.aggrega-abi }}
+        working-directory: aggrega-pdk/rust
+        run: git checkout -- ':(glob)**/Cargo.lock'
+
       - name: Build every Rust example
         # Each example's own build.sh, against the kit in this checkout (each
         # names it by a local path); the modules are written under the runner's
