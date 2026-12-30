@@ -1,6 +1,21 @@
 name: PDK
+# The title of a run started by hand names each sibling repository it reads and
+# the input that chose it, or, without one, where the revision comes from:
+# manifests for aggrega-abi, pdk.yml for aggrega-schemas. Any other run gets
+# the empty name, for which GitHub shows its own title.
+run-name: "${{ github.event_name == 'workflow_dispatch' && format('PDK: aggrega-abi@{0} aggrega-schemas@{1}', inputs.aggrega-abi || 'manifests', inputs.aggrega-schemas || 'pdk.yml') || '' }}"
 
 on:
+  workflow_dispatch:
+    inputs:
+      aggrega-abi:
+        description: The commit or branch of aggrega-abi every job checks out; empty for the one each job reads otherwise
+        type: string
+        default: ''
+      aggrega-schemas:
+        description: The commit or branch of aggrega-schemas the test jobs check out; empty for the release this workflow names
+        type: string
+        default: ''
   pull_request:
     paths:
       - 'go/**'
@@ -22,6 +37,9 @@ on:
 # against, so the tests run. Both sibling repositories are public, so the
 # checkouts read them with the run's own token, which a Dependabot or fork pull
 # request run receives too.
+#
+# A run started by hand can name another commit or branch of either sibling, and
+# every job that checks that repository out reads the one named.
 
 # Every job reads this repository's contents and nothing else; the run's own
 # token reads the public sibling repositories whatever its grants.
@@ -92,7 +110,7 @@ jobs:
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           repository: aggrega-ai/aggrega-abi
-          ref: ${{ needs.pins.outputs.abi-ref }}
+          ref: ${{ inputs.aggrega-abi || needs.pins.outputs.abi-ref }}
           path: aggrega-abi
           persist-credentials: false
 
@@ -100,7 +118,7 @@ jobs:
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           repository: aggrega-ai/aggrega-schemas
-          ref: ${{ needs.pins.outputs.schemas-ref }}
+          ref: ${{ inputs.aggrega-schemas || needs.pins.outputs.schemas-ref }}
           path: aggrega-schemas
           persist-credentials: false
 
@@ -162,7 +180,7 @@ jobs:
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           repository: aggrega-ai/aggrega-abi
-          ref: ${{ needs.pins.outputs.abi-ref }}
+          ref: ${{ inputs.aggrega-abi || needs.pins.outputs.abi-ref }}
           path: aggrega-abi
           persist-credentials: false
 
@@ -170,7 +188,7 @@ jobs:
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           repository: aggrega-ai/aggrega-schemas
-          ref: ${{ needs.pins.outputs.schemas-ref }}
+          ref: ${{ inputs.aggrega-schemas || needs.pins.outputs.schemas-ref }}
           path: aggrega-schemas
           persist-credentials: false
 
@@ -249,11 +267,13 @@ jobs:
   api-compat:
     # Refuses a breaking change to a kit's exported API that the version being
     # prepared does not mark, judged against the newest release tag. Runs on a push
-    # to main or to a release branch, and on every pull request.
+    # to main or to a release branch, on every pull request, and on every run
+    # started by hand.
     #
     # The check is aggrega-abi's scripts/check-api-compat.sh (its --help is the
     # contract), taken from the ABI sibling's main, where the check is maintained,
-    # so a change here cannot weaken the check that judges it. It lays the
+    # so a change here cannot weaken the check that judges it; a run started by
+    # hand with an aggrega-abi input takes it from the commit named. It lays the
     # release-tag trees out side by side as the manifests expect, pairing this
     # repository's tag with the ABI tag that tag's rust/Cargo.toml declares on its
     # aggrega-abi dependency; so both checkouts carry their tags. It reads the
@@ -263,7 +283,7 @@ jobs:
     # that disagree on it. It pins and installs its own tools, and the Rust
     # toolchain whose rustdoc it reads, into the per-run directory it is given.
     needs: pins
-    if: github.event_name == 'pull_request' || github.ref_name == 'main' || startsWith(github.ref_name, 'release/')
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || github.ref_name == 'main' || startsWith(github.ref_name, 'release/')
     # Shared self-hosted-runner switch: set the AGGREGA_RUNNER org/repo variable to route here.
     runs-on: ${{ vars.AGGREGA_RUNNER || 'ubuntu-latest' }}
     permissions:
@@ -280,7 +300,7 @@ jobs:
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           repository: aggrega-ai/aggrega-abi
-          ref: main
+          ref: ${{ inputs.aggrega-abi || 'main' }}
           path: aggrega-abi
           fetch-depth: 0
           persist-credentials: false
@@ -328,7 +348,7 @@ jobs:
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           repository: aggrega-ai/aggrega-abi
-          ref: ${{ needs.pins.outputs.abi-ref }}
+          ref: ${{ inputs.aggrega-abi || needs.pins.outputs.abi-ref }}
           path: aggrega-abi
           persist-credentials: false
 
@@ -336,7 +356,7 @@ jobs:
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           repository: aggrega-ai/aggrega-schemas
-          ref: ${{ needs.pins.outputs.schemas-ref }}
+          ref: ${{ inputs.aggrega-schemas || needs.pins.outputs.schemas-ref }}
           path: aggrega-schemas
           persist-credentials: false
 
